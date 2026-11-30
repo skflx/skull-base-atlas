@@ -1,6 +1,6 @@
 # SSB roadmap — spec
 
-> Status: GitHub issue #266 (parent; one sub-issue per open work package). This file holds decisions, WP specs and
+> Status: GitHub issue #2 (parent; one sub-issue per open work package). This file holds decisions, WP specs and
 > data only; status never lives here (`AGENTS.md`). Architecture: `docs/ssb.md`. Handoff protocol: `docs/delegation.md`.
 > Current state in prose: `docs/wip.md`. Done work is in git history (last board version: commit `34af192`, and the commit that moved this file).
 

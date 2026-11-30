@@ -1,6 +1,6 @@
 # SSB — Sinus & Skull Base 3D: architecture and conventions
 
-**Frozen** (owner, 2026-11-29): bug fixes, deletions and owner-vetting edits only; the next step is `plans/2026-11-29-ssb-olsb-unify.md`. **Scope is on hold** and labelled so on the page. Status: GitHub issue #266. Decision record: `plans/2026-10-07-ssb-roadmap.md`. This file is the design of what is shipped. Data shape and editorial rules: `docs/authoring-ssb.md`. Image briefs: `docs/ssb-imagegen.md`.
+**In development** (split into `skflx/skull-base-atlas`): next step is `plans/2026-11-29-ssb-olsb-unify.md`. **Scope is on hold** and labelled so on the page. Status: GitHub issue #2. Decision record: `plans/2026-10-07-ssb-roadmap.md`. This file is the design of what is shipped. Data shape and editorial rules: `docs/authoring-ssb.md`. Image briefs: `docs/ssb-imagegen.md`.
 
 `ssb.html` has three stages over one knowledge graph (`ssb/content/`, validated by `tools/ssb-content.mjs`): the **Specimen** (pick, tree and search identify structures on the reference specimen), **CT** (the specimen's slices, labelled, with UW's own arrow tips as the reference) and **Scope** (a rigid endoscope through the same specimen, for traversal). Phase 2 deleted everything else: the flap overlay, the mucosal and anatomy states, the population data, the dissection states and the variant lab.
 
@@ -67,7 +67,7 @@ The served specimen is one adult head from the UW Interactive CT Sinus Anatomy a
 
 ### 5.3 Pipeline (offline; outputs committed; never run in CI)
 
-`tools/ssb-pipeline/` is Python for the volumetric work. Outputs are committed under `ssb/`. The pipeline writes the packs, the CT and label volumes and the geometry files the page reads; it has not been pruned to the phase 2 page (see `docs/wip.md`).
+`tools/ssb-pipeline/` is Python for the volumetric work. Outputs are committed under `ssb/`. The pipeline writes the packs, the CT and label volumes and the geometry files the page reads.
 
 1. Resample CT and label map into the RAS frame; crop; deface.
 2. Labels → per-structure surfaces (marching cubes, smoothing, decimation to a per-kind triangle budget).
@@ -206,7 +206,7 @@ Test sections (`node tools/test-ssb.mjs --only <section>[,<section>…]`): `spec
 
 ## 9. Storage
 
-`ssb:prefs` (the chosen tier), through one guarded adapter in `js/ssb/state.js`. Registered in `docs/decisions.md` §3.
+`ssb:prefs` (the chosen tier), through one guarded adapter in `js/ssb/state.js` (`AGENTS.md`).
 
 ## 10. Image generation
 
@@ -214,7 +214,7 @@ Generated pixels never carry an anatomical claim. The repo holds no API keys; th
 
 ## 11. Build plan
 
-Phases, waves and work packages are tracked in GitHub issue #266 and its sub-issues (specs: `plans/2026-10-07-ssb-roadmap.md`). Every change ends green on `tools/check-data.mjs` and the relevant suites (`docs/verification.md`). Who does what: `docs/delegation.md`.
+Phases, waves and work packages are tracked in GitHub issue #2 and its sub-issues (specs: `plans/2026-10-07-ssb-roadmap.md`). Every change ends green on `tools/check-data.mjs`, `tools/smoke-pages.mjs`, and `tools/test-ssb.mjs`. Who does what: `AGENTS.md`.
 
 ## 12. Owner decisions
 

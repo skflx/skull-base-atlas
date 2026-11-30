@@ -15,11 +15,7 @@
    missing stamp, so an edited CSS/JS file cannot ship unstamped.
 
    Covers <link href> and <script src> pointing into css/ or js/ in
-   every root *.html. Fonts, images and the module files that
-   js/oksat/viewer.js injects at runtime are not stamped. js/palette.js,
-   which js/site.js fetches at runtime, and the manifest.js / cpt-data.js
-   scripts that js/palette.js fetches at runtime, are stamped through marked
-   constants in js/palette.js and js/site.js (stampPalette, run before the HTML pass).
+   every root *.html. Fonts and images are not stamped.
 
    SSB's ES-module graph (js/ssb, docs/ssb.md section 6.2) needs more
    than the HTML pass: main.js?v=... imports ./scene.js, which the CDN
@@ -195,60 +191,6 @@ export function stampSsb({ write = false } = {}) {
   return { stale, errors };
 }
 
-/* ---------------- palette.js (loaded by site.js, not by HTML) ---------------- */
-
-/* js/site.js fetches js/palette.js at runtime, and js/palette.js fetches
-   js/oksat/manifest.js and js/cpt-data.js at runtime, so the HTML pass cannot
-   stamp any of them. Each URL lives in a marked constant instead, rewritten
-   leaves-first: MANIFEST_V and CPT_V in js/palette.js first (which changes
-   palette.js's hash), then PALETTE_V in js/site.js (which changes site.js's
-   hash), BEFORE the HTML pass. */
-const PALETTE_FILE = 'js/palette.js';
-const PALETTE_HOST = 'js/site.js';
-const PALETTE_DEPS = [
-  { name: 'MANIFEST_V', file: 'js/oksat/manifest.js' },
-  { name: 'CPT_V', file: 'js/cpt-data.js' },
-];
-
-function stampConstRe(name, file) {
-  const esc = file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(\\b(?:const|var) ${name} = ')[^']*(';\\s*\\/\\* stamp:${esc} \\*\\/)`);
-}
-
-function applyConstStamp(src, host, name, file, hash, { stale, errors }) {
-  const re = stampConstRe(name, file);
-  const hits = src.match(new RegExp(re.source, 'g')) || [];
-  if (hits.length !== 1) {
-    errors.push(`${host}: expected exactly one \`var ${name} = '…'; /* stamp:${file} */\` line, found ${hits.length}`);
-    return src;
-  }
-  const next = src.replace(re, '$1' + hash + '$2');
-  if (next !== src) stale.push(`${host}: ${name} -> ${hash} (${file})`);
-  return next;
-}
-
-export function stampPalette({ write = false } = {}) {
-  const stale = [];
-  const errors = [];
-
-  const palAbs = path.join(ROOT, PALETTE_FILE);
-  const palSrc = fs.readFileSync(palAbs, 'utf8');
-  let palNext = palSrc;
-  for (const dep of PALETTE_DEPS) {
-    palNext = applyConstStamp(palNext, PALETTE_FILE, dep.name, dep.file, hashOf(dep.file), { stale, errors });
-  }
-  if (errors.length) return { stale, errors };
-  if (write && palNext !== palSrc) fs.writeFileSync(palAbs, palNext);
-
-  const siteAbs = path.join(ROOT, PALETTE_HOST);
-  const siteSrc = fs.readFileSync(siteAbs, 'utf8');
-  const siteNext = applyConstStamp(siteSrc, PALETTE_HOST, 'PALETTE_V', PALETTE_FILE, sha8(palNext), { stale, errors });
-  if (errors.length) return { stale, errors };
-  if (write && siteNext !== siteSrc) fs.writeFileSync(siteAbs, siteNext);
-
-  return { stale, errors };
-}
-
 export function rootPages() {
   return fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort();
 }
@@ -262,12 +204,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const s of ssb.stale) console.log(`${check ? 'stale ' : 'stamped'}  ${s}`);
   staleCount += ssb.stale.length;
   if (ssb.errors.length) process.exit(1);
-  /* palette constant in site.js before the HTML pass, so site.js's new hash reaches the pages in this run */
-  const pal = stampPalette({ write: !check });
-  for (const e of pal.errors) console.log(`error   ${e}`);
-  for (const s of pal.stale) console.log(`${check ? 'stale ' : 'stamped'}  ${s}`);
-  staleCount += pal.stale.length;
-  if (pal.errors.length) process.exit(1);
   for (const page of rootPages()) {
     const abs = path.join(ROOT, page);
     const { html, stale } = stampHtml(fs.readFileSync(abs, 'utf8'));

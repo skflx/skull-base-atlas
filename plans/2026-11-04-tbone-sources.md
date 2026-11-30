@@ -58,7 +58,7 @@ Review: Opus reviews each sweep overlay; the owner vets anatomy (`review: draft`
 - **R3: one-bone bias.** n = 1 per specimen; the anatomy is a normal individual, not a population norm. State this wherever it is displayed.
 - **R4: field of view.** Some bones are blocks that exclude the mastoid tip or petrous apex; B1 checks first.
 
-## 6. B1 result (2026-11-11; full report on issue #244)
+## 6. B1 result (2026-11-11; full report on issue #1)
 
 - **OpenEar is licence-clear: CC BY 4.0** (paper Data Records and Zenodo record 1473724 agree). Credit line, confirmed by the owner (CC BY requires naming the authors; the no-author-names rule is UW's only): "Temporal bone CT derived from the OpenEar library (Sieber et al., Sci Data 2019, doi:10.1038/sdata.2018.297; data doi:10.5281/zenodo.1473724), CC BY 4.0; resampled and cropped."
 - **Start with specimen ZETA** (right ear, both scans, registered `CBCT_Unembedded.nrrd` at 0.125 mm, int16). Second: THETA. Not ALPHA, BETA, ETA.

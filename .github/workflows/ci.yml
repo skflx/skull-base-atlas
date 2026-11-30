@@ -1,0 +1,31 @@
+name: CI
+
+# Verification only: no build step. Static files served from the repo root as-is.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      # Zero-dependency checks first: data, security rules, stamps, SSB/OLSB/tbone/openear invariants.
+      - run: node tools/check-data.mjs
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - run: node tools/smoke-pages.mjs
+      - run: node tools/test-ssb.mjs
