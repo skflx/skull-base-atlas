@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # js/olsb/glossary.js links to the one glossary in the site repo, checked out next to this one
+      - run: git clone --depth 1 https://github.com/skflx/skflx.github.io ../skflx.github.io
+
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
