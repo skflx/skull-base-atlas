@@ -1,6 +1,6 @@
-# Spec: unify SSB and OLSB (2026-11-29, frozen)
+# Spec: unify SSB and OLSB (2026-11-29, in development)
 
-> **Frozen; decided by Dec 15, 2026 (#421):** useful tool or retired.  No work package starts until then. Status lives in the parent
+> **In development** (split into `skflx/skull-base-atlas`; decided by Dec 15, 2026, #421): useful tool or retired. Status lives in the parent
 > issue (`plans/README.md`). This file holds the target, the decisions to make first, and the order.
 
 ## While frozen

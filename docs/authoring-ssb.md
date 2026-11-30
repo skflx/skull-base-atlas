@@ -59,7 +59,7 @@ side-agnostic; mesh and landmark instances append `.R`, `.L` or `.M`
 | Field | Rule |
 |---|---|
 | `tier` | `1` junior (PGY1–3: names, core relations, CT identification, the structures you must not injure) · `2` senior/boards (variants, classifications, extended FESS, complication management) · `3` fellow/skull base (EEA modules, ICA segments, parasellar and clival anatomy, reconstruction, quantitative data). The UI's depth setting filters on it. |
-| `review` | `"draft"` or `"verified"`. **Only the owner sets `verified`** (medical correctness is an owner decision, `docs/decisions.md` §7). A verified entity must cite at least one source, every one of them `verified: true`. The UI marks drafts as unverified. |
+| `review` | `"draft"` or `"verified"`. **Only the owner sets `verified`** (medical correctness is an owner decision, `AGENTS.md`). A verified entity must cite at least one source, every one of them `verified: true`. The UI marks drafts as unverified. |
 | `src` | array of `src.*` ids. Every number and every prevalence cites one. |
 | text | Plain text. Two inline forms only: `[[id]]` / `[[id\|label]]` cross-references (rendered as links that fly the camera there) and `*em*` / `**strong**`. No HTML — the renderer escapes everything else. |
 
