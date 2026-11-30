@@ -1,4 +1,4 @@
-"""Review page for an OpenEar specimen in OLSB's frame (WP B4 review; spec plans/2026-11-04-tbone-sources.md; issue #301).
+"""Review page for an OpenEar specimen in OLSB's frame (WP B4 review; spec plans/2026-11-04-tbone-sources.md; issue #4).
 
     python3 -I tools/tbone-pipeline/openear-review.py ZETA
 
@@ -259,7 +259,7 @@ def main(argv=None):
          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">',
          f'<title>OpenEar {esc(a.name)} in OLSB frame: review</title><style>{css}</style><body>',
          f'<h1>OpenEar {esc(a.name)} in OLSB&apos;s frame: placement review</h1>',
-         f'<p class="note">{esc(ATTRIBUTION)}<br>Internal review of WP B4 (issue #301). Draft: the owner decides whether this placement is accepted. '
+         f'<p class="note">{esc(ATTRIBUTION)}<br>Internal review of WP B4 (issue #4). Draft: the owner decides whether this placement is accepted. '
          'Nothing here is a clinical claim.</p>',
          '<h2>Frame and checks</h2><ul>',
          f'<li>Origin rule: {esc(fj["method"]["origin"])}.</li>',

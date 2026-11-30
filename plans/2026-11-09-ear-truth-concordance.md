@@ -13,7 +13,7 @@ guide's hotspots) and the ear frame. Not shared: the volume header and the runti
 
 **What `tbone/` can prove** (`tbone/README.md`): one specimen, a screen capture, scale inferred +-10 %, blur
 about 0.7 mm, origin +-1.5 mm, tips scatter 1.5-2.5 mm, most of the facial nerve `inferred`. It supports
-topology and gross position, not OLSB's 0.1 mm detail. Finer truth waits for DICOM (#244).
+topology and gross position, not OLSB's 0.1 mm detail. Finer truth waits for DICOM (#1).
 
 ## 1. Decisions (owner, 2026-11-09)
 
@@ -24,8 +24,8 @@ topology and gross position, not OLSB's 0.1 mm detail. Finer truth waits for DIC
 | C3 | **A page may load `tbone/`** (amends UW T8 and sources B-7): OLSB only, lazily, with the attribution line of `tbone/LICENSE-data.md` shown beside the image. |
 | C4 | **No shared framework.** OLSB imports the generic functions of `js/ssb/volume.js`; nothing is moved or renamed. The glossary and the SSB graph stay separate. The two offline pipelines are not de-duplicated. |
 | C5 | **Guide CT figures are generated**, crops and hotspot regions both, from the pipeline's own tips. Hand SVGs stay labelled schematic. |
-| C6 | **#244 is cut to OpenEar and the owner's institutional DICOM** (`plans/2026-11-04-tbone-sources.md`). |
-| C7 | **SSB:** RS2c finishes, then SSB runs in parallel with this plan. Its status is GitHub issue #266 (spec `plans/2026-10-07-ssb-roadmap.md`). |
+| C6 | **#1 is cut to OpenEar and the owner's institutional DICOM** (`plans/2026-11-04-tbone-sources.md`). |
+| C7 | **SSB:** RS2c finishes, then SSB runs in parallel with this plan. Its status is GitHub issue #2 (spec `plans/2026-10-07-ssb-roadmap.md`). |
 
 ## 2. Work packages
 
@@ -61,7 +61,7 @@ shared as one component by both pages; moving `js/ssb/volume.js` to a shared fol
   oval-window origin (the inferred scale). Classes and the reasoned exceptions are `TRUTH_CLASS` and `TRUTH_EXCEPT`
   in `tools/check-data.mjs`; an exception fails once it is back inside its limit. No anchor was moved: every
   exception is the owner's to vet (#250). The exceptions are mostly a pattern (mastoid group medial, carotid and
-  Eustachian tube lateral), which a systematic offset could also explain, so a second specimen (#244) should come
+  Eustachian tube lateral), which a systematic offset could also explain, so a second specimen (#1) should come
   before moving anchors.
 - **E4:** built. Regions are generated only where the pipeline has a named tip, so some former hand-drawn regions are
   gone. Vocabulary correction: UW's "arcuate eminence" had been mapped to the pyramidal eminence; bare ambiguous

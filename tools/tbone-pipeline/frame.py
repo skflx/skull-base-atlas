@@ -1,4 +1,4 @@
-"""Place an OpenEar segmentation in OLSB's frame (WP B4; spec plans/2026-11-04-tbone-sources.md B-3; issue #301).
+"""Place an OpenEar segmentation in OLSB's frame (WP B4; spec plans/2026-11-04-tbone-sources.md B-3; issue #4).
 
     python3 tools/tbone-pipeline/frame.py <seg.nrrd> --ct <ct.nrrd> --ref tools/tbone-pipeline/incoming/olsb-centroids.json \
         --source <id> --out <dir inside tools/tbone-pipeline/incoming/>

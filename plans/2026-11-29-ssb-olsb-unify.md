@@ -1,6 +1,6 @@
 # Spec: unify SSB and OLSB (2026-11-29, in development)
 
-> **In development** (split into `skflx/skull-base-atlas`; decided by Dec 15, 2026, #421): useful tool or retired. Status lives in the parent
+> **In development** (split into `skflx/skull-base-atlas`; decided by Dec 15, 2026, #6): useful tool or retired. Status lives in the parent
 > issue (`plans/README.md`). This file holds the target, the decisions to make first, and the order.
 
 ## While frozen
@@ -32,7 +32,7 @@ that is the point.
 - **U1, id space.** Recommended: glossary ids become SSB graph nodes with the same ids (no rename; guides
   and `#sel=` links keep working), and `check-data` fails on a collision. The glossary file then goes.
 - **U2, OLSB geometry.** Keep the procedural model as the temporal-bone specimen (drill states survive), or
-  replace it with a segmented real CT (ZETA, #244) once that is accepted.
+  replace it with a segmented real CT (ZETA, #1) once that is accepted.
 - **U3, 2D dioramas.** Keep as the no-WebGL fallback, or delete.
 - **U4, URLs.** `OLSB.html` is linked by guides' hotspot blocks and by `atlas.html`. Keep it as the
   temporal-bone entry of the shared viewer, or retire it (delete, no stub) and repoint the links.
