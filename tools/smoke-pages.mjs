@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =============================================================
-   smoke-pages.mjs — ssb.html and OLSB.html boot with zero real
+   smoke-pages.mjs — OLSB.html boots with zero real
    console errors, plus per-page readiness assertions.
 
    Real browser (headless Chromium via Playwright). Each page gets
@@ -9,7 +9,7 @@
    Usage:
      node tools/smoke-pages.mjs                 # start own server
      node tools/smoke-pages.mjs --base <url>    # test an existing server
-     node tools/smoke-pages.mjs --page ssb.html # just one page
+     node tools/smoke-pages.mjs --page OLSB.html # just one page
      node tools/smoke-pages.mjs --headed        # visible browser (debug)
 
    Prints PASS/FAIL per page; exits nonzero if any page failed.
@@ -57,21 +57,6 @@ const OFFLINE = args.includes('--offline');
 const wait = (page, fn, arg = null, timeout = 12000) => page.waitForFunction(fn, arg, { timeout }).then(() => true);
 
 const PAGES = [
-  /* SSB: the tree is built from the graph and the WebGL stage has drawn a
-     frame (window.__ssb is the read-only test window, js/ssb/main.js). */
-  { path: 'ssb.html', ready: (p) => wait(p, () => document.querySelectorAll('#ssb-tree summary').length > 0
-      && !!window.__ssb && window.__ssb.frames > 0) },
-  /* The Specimen stage (the default one): every pack listed in packs.json is
-     loaded and drawn under SwiftShader; behaviour is tools/test-ssb.mjs. */
-  { path: 'ssb.html', ready: (p) => wait(p, () => !!window.__ssb && !!window.__ssb.specimen && window.__ssb.specimen.status === 'ready'
-      && window.__ssb.specimen.renders > 0 && window.__ssb.specimen.nodes().length > 0, null, 40000) },
-  /* Regression: the hash is untrusted. A payload in #s= must not become an
-     element, must not run, and must not select anything (ids are matched against the graph index). */
-  { path: 'ssb.html#s=' + encodeURIComponent('<img src=x id=pwn onerror=window.__pwned=1>'),
-    ready: (p) => wait(p, () => document.querySelectorAll('#ssb-tree summary').length > 0
-      && !!window.__ssb && window.__ssb.selection === null
-      && !document.getElementById('pwn') && !window.__pwned
-      && !document.querySelector('#ssb-panel-body [data-entity]')) },
   /* OLSB: the layered SVG drew and a hash step resolved. */
   { path: 'OLSB.html#p=mastoidectomy&s=6', ready: (p) => wait(p, () => document.documentElement.getAttribute('data-olsb') === 'ready'
       && document.querySelectorAll('#olsb-svg .s').length > 20

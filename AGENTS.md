@@ -11,48 +11,33 @@ The canonical operating manual for every coding agent in this repository. `CLAUD
 
 ## What this is
 
-A standalone static web repository (`skflx/skull-base-atlas`) for the Sinus & Skull Base 3D viewer (`ssb.html`) and the Otology & Lateral Skull Base viewer (`OLSB.html`), split from `skflx/skflx.github.io` for active development. **There is no build step, no framework build, no bundler, ever.** Every page is plain HTML, CSS, and vanilla JS served as-is. The only npm dependency is dev-only test tooling: `playwright`. Nothing shipped touches `node_modules`.
+A standalone static web repository (`skflx/skull-base-atlas`) for the Otology & Lateral Skull Base viewer (`OLSB.html`), split from `skflx/skflx.github.io` for active development. **There is no build step, no framework build, no bundler, ever.** Every page is plain HTML, CSS, and vanilla JS served as-is. The only npm dependency is dev-only test tooling: `playwright`. Nothing shipped touches `node_modules`.
 
 ## Commands
 
 ```bash
 # Serve locally (required: file:// breaks pages that fetch)
-python3 -m http.server 8000    # http://localhost:8000/ssb.html and /OLSB.html
+python3 -m http.server 8000    # http://localhost:8000/OLSB.html
 
-# After editing any css/, js/, ssb/, or tbone/ file: refresh ?v= cache-busting stamps
+# After editing any css/, js/, or tbone/ file: refresh ?v= cache-busting stamps
 node tools/stamp-assets.mjs      # rewrites stale stamps in js/ssb/, js/olsb/ct.js, and root *.html
 
 # Verify before pushing (CI runs the same list)
-node tools/check-data.mjs        # data, security rules, stamps, SSB/OLSB/tbone/openear invariants
-node tools/smoke-pages.mjs       # ssb.html and OLSB.html boot, zero real console errors
-node tools/test-ssb.mjs          # SSB behaviour suite (--only specimen,scope,ct)
-
-# Content queue
-node tools/ssb-content.mjs [--queue]
+node tools/check-data.mjs        # data, security rules, stamps, OLSB/tbone/openear invariants
+node tools/smoke-pages.mjs       # OLSB.html boots, zero real console errors
 ```
 
 CI (`.github/workflows/ci.yml`) is verification only; there is no build step.
 
 ## Architecture
 
-Two viewers share the repo, along with the shared design tokens (`css/site.css`, `fonts/`, `js/theme-boot.js`, `js/site.js`) and vendored three.js (`js/vendor/three-0.186.1/`).
+One viewer, OLSB, with the shared design tokens (`css/site.css`, `fonts/`, `js/theme-boot.js`, `js/site.js`) and vendored three.js (`js/vendor/three-0.186.1/`).
 
 ### Design system
 `css/site.css` is the one palette, type, and chrome: paper and ink, hairline rules, Archivo and IBM Plex Mono self-hosted in `fonts/`, and two audiogram signal colours (`--signal` red, `--signal-2` blue). Theme is `html[data-theme]`, applied pre-paint by `js/theme-boot.js` (every page, in `<head>`) and toggled by `js/site.js`, persisted as `sk_theme`.
 
-### SSB — Sinus & Skull Base 3D (`ssb.html`)
-Three stages over one typed knowledge graph (`ssb/content/`), every fact a node with typed edges and sources, geometry keyed by the same ids: **Specimen** (pick, tree and search identify structures), **CT** (labelled slices, UW's arrow tips as the reference) and **Scope** (a rigid endoscope through the specimen, for traversal). **Read `docs/ssb.md` before any SSB work.** Decision record: `plans/2026-10-07-ssb-roadmap.md`; unification target: `plans/2026-11-29-ssb-olsb-unify.md`; content rules: `docs/authoring-ssb.md`.
-
-Rules that bite:
-- **Generated data is never hand-edited.** `ssb/ct/`, `ssb/geometry/` and `ssb/models/` come from `tools/ssb-pipeline/`; the UW ground truth it reads is in `tools/ssb-pipeline/uw/reference/`, never served. Regenerate them; never hand-place a cut, a carved voxel, a pose or a mesh.
-- **Before deleting a data file, grep `tools/` for its readers.** Pipeline inputs live under `tools/ssb-pipeline/`, never under the served `ssb/`.
-- **Never write fixture files into `ssb/`.** Tests build synthetic data (`tools/ssb-fixture-ct.mjs`), routed by Playwright.
-- **Ids are never renamed; coordinates never go in content.** Every name in geometry is a graph id; parts are `<graph id>.<side>`. `tools/check-data.mjs` enforces both.
-- **Content is `review: "draft"`; only the owner sets `verified`**. `verified` on a source means exists-as-cited, not supports-the-claim.
-- **Credit the UW atlas and its institution, never its authors by name** (`ssb/LICENSE-data.md`).
-- **Page code** is ES modules in `js/ssb/`, on three.js vendored in `js/vendor/three-0.186.1/`. Materials are procedural from `--ssb-*` tokens (`js/ssb/materials.js`), never textures. After any change under `js/ssb/`, `js/olsb/ct.js`, `ssb/`, or `tbone/`, run `node tools/stamp-assets.mjs`.
-- **Test sections:** `node tools/test-ssb.mjs --only <section>[,<section>…]` (`specimen`, `scope`, `ct`).
-- **Image generation** runs outside the repo (`docs/ssb-imagegen.md`); generated pixels never carry an anatomical claim.
+### SSB (archived 2026-12-14)
+SSB, the Sinus & Skull Base 3D viewer, is off `main`. The whole app as it stood is on the branch `claude/ssb-archive-2026-12-14`; `docs/ssb-archive.md` says how to restore it. A few SSB pieces stay because OLSB and the temporal-bone pipeline use them: `js/ssb/volume.js` and `js/ssb/stamps.js` (Real CT), `tools/ssb-pipeline/` (imported by `tools/tbone-pipeline/`), and `ssb/LICENSE-data.md` (UW credit). **Credit the UW atlas and its institution, never its authors by name.**
 
 ### OLSB — Otology & Lateral Skull Base (`OLSB.html`)
 Three modes behind one switch: the default 3D model, the 2D dioramas (the fallback without WebGL and the target of every `#d=`/`#p=` link), and Real CT.
@@ -71,8 +56,8 @@ Generated internal reference data: `tbone/` is a 0.3 mm display volume of the UW
 - **Security rules** (enforced by `tools/check-data.mjs`): every page has a CSP `<meta>` with `script-src 'self'`; **no inline `<script>`, no `on*=` handlers**; no third-party scripts (vendor into `js/vendor/` and pin the hash); anything reaching `innerHTML` is escaped, anything from the URL goes through `textContent`. No new external dependency (CDN, font service, analytics) without the owner.
 - **Asset stamps:** every `<link>`/`<script>` into `css/` or `js/` carries `?v=<first 8 hex of the file's SHA-256>` (`tools/stamp-assets.mjs`; `tools/check-data.mjs` fails on a stale one). Never hand-edit a stamp; rerun the tool.
 - **No secrets, no e-mail addresses in tracked text.** `tools/check-data.mjs` enforces no e-mail addresses.
-- **localStorage namespaces:** `sk_*` (site chrome), `ssb:*` (SSB).
+- **localStorage namespaces:** `sk_*` (site chrome).
 - **Indentation** (`.editorconfig`): 4 spaces for HTML and JS, 2 for CSS and Markdown.
-- **Anatomical references are existing ids.** Refer to a structure by a glossary id (`js/olsb/glossary.js`, which links to the site's one glossary) or an SSB graph id (`ssb/content/`); never invent an id scheme.
+- **Anatomical references are existing ids.** Refer to a structure by a glossary id (`js/olsb/glossary.js`, which links to the site's one glossary); never invent an id scheme.
 - **Commit messages: one short line, no trailers.** No `Co-Authored-By`, no session links, no model names.
 - **Prefer deleting to keeping.** Dead code is not free: if nothing references it, remove it; git history is the safety net.
