@@ -35,11 +35,11 @@ sed -i "s#^} from 'three';\$#} from '../../../build/three.module.js';#" \
   examples/jsm/utils/BufferGeometryUtils.js examples/jsm/utils/SkeletonUtils.js
 ```
 
-- **Cache key = the directory name.** `js/ssb/scene.js` imports these files
+- **Cache key = the directory name.** `js/olsb/3d.js` imports these files
   with no `?v=`, and `tools/stamp-assets.mjs` leaves imports into
   `js/vendor/three-*/` alone: one URL per file keeps one module instance, and
   the version in the path is what busts caches. A version bump is a new
-  directory plus new import paths in `js/ssb/`.
+  directory plus new import paths in `js/olsb/3d.js`.
 - **`.gitignore` exception.** The repo ignores `build/`; `!js/vendor/three-*/build/`
   un-ignores this one (it is shipped, not generated). Check `git status` after
   a copy: an ignored `build/` deploys a site whose 3D stage silently 404s.

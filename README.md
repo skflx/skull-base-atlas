@@ -1,9 +1,10 @@
 # skull-base-atlas
 
-Standalone development repository for two interactive skull-base anatomy viewers (split from `skflx/skflx.github.io`):
+Standalone development repository for an interactive skull-base anatomy viewer (split from `skflx/skflx.github.io`):
 
-- **`ssb.html`** — Sinus & Skull Base 3D (Specimen, CT, and Scope stages over a typed knowledge graph in `ssb/content/`).
 - **`OLSB.html`** — Otology & Lateral Skull Base (3D voxel model, 2D layered dioramas, and Real CT slices).
+
+SSB (Sinus & Skull Base 3D) was archived on 2026-12-14. It is kept whole on the branch `claude/ssb-archive-2026-12-14`; see `docs/ssb-archive.md` to restore it.
 
 No build step: plain HTML, CSS, and vanilla JS served directly from the repo root.
 
@@ -11,7 +12,7 @@ No build step: plain HTML, CSS, and vanilla JS served directly from the repo roo
 
 ```bash
 python3 -m http.server 8000
-# Open http://localhost:8000/ssb.html or http://localhost:8000/OLSB.html
+# Open http://localhost:8000/OLSB.html
 ```
 
 ## Verification
@@ -20,9 +21,8 @@ python3 -m http.server 8000
 node tools/stamp-assets.mjs   # refresh ?v= cache-busting stamps
 node tools/check-data.mjs     # data, security, stamps, and anatomy invariants
 node tools/smoke-pages.mjs    # headless Chromium smoke suite
-node tools/test-ssb.mjs       # SSB behaviour suite
 ```
 
 ## Data attribution
 
-Specimen CT data in `ssb/` and `tbone/` is derived from *Interactive CT Sinus Anatomy* and *Temporal Bone CT*, University of Washington Department of Radiology, used with permission. **Credit the UW atlas and its institution, never its authors by name** — see `ssb/LICENSE-data.md`, `tbone/README.md`, and `openear/LICENSE-data.md`.
+Specimen CT data in `tbone/` (and formerly `ssb/`) is derived from *Interactive CT Sinus Anatomy* and *Temporal Bone CT*, University of Washington Department of Radiology, used with permission. **Credit the UW atlas and its institution, never its authors by name** — see `ssb/LICENSE-data.md`, `tbone/README.md`, and `openear/LICENSE-data.md`.

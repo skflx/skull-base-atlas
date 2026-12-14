@@ -14,7 +14,6 @@ import path from 'path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'url';
 import { stampHtml, stampSsb, rootPages } from './stamp-assets.mjs';
-import { validate as validateSsb, contentFiles as ssbFiles, validateGeometry as validateSsbGeometry } from './ssb-content.mjs';
 /* Resolve repo root from this file so the checker runs from anywhere. */
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (p) => path.join(ROOT, p);
@@ -232,7 +231,7 @@ const VENDOR_SHA384 = {
 };
 
 /* Pages that must make no third-party request at all. */
-const SELF_CONTAINED = new Set(['ssb.html', 'OLSB.html']);
+const SELF_CONTAINED = new Set(['OLSB.html']);
 
 function checkSecurity() {
   console.log('\nsecurity: vendored scripts + page policies');
@@ -301,75 +300,11 @@ function checkStamps() {
     ok(stale.length === 0, `${page}: asset stamps current`,
       `${page}: stale stamp (run node tools/stamp-assets.mjs): ${stale.join(' ; ')}`);
   }
-  /* SSB's ES-module graph and its data-hash map (docs/ssb.md 6.2). */
+  /* The shared CT module graph (js/ssb/volume.js, stamps.js, js/olsb/ct.js) and its data-hash map. */
   const ssb = stampSsb();
   ok(ssb.errors.length === 0, 'js/ssb: imports resolve, no cycle', `js/ssb: ${ssb.errors.join(' ; ')}`);
   ok(ssb.stale.length === 0, 'js/ssb: module specifiers and stamps.js current',
     `js/ssb: stale (run node tools/stamp-assets.mjs):\n        ` + ssb.stale.join('\n        '));
-}
-
-/* ====================================================   5. SSB knowledge graph (ssb/content/*.json)
-   Schema, id format, vocabularies, every reference resolving, and
-   the review gate (verified content stands on verified sources).
-   Rules: docs/authoring-ssb.md; checker: tools/ssb-content.mjs.
-   =========================================================== */
-function checkSsb() {
-  console.log('\nssb: knowledge graph schema + references');
-  const files = ssbFiles();
-  if (!files.length) { pass('ssb: no content yet'); return; }
-  const { errors, index } = validateSsb(files);
-  ok(errors.length === 0, `ssb: ${files.length} file(s), graph consistent`,
-    `ssb: ${errors.length} problem(s) (node tools/ssb-content.mjs):\n        ` + errors.slice(0, 20).join('\n        '));
-  ok(index.size > 0, 'ssb: graph has entities', 'ssb: content files present but empty');
-  const geo = validateSsbGeometry(index);
-  ok(geo.length === 0, 'ssb: specimen geometry names only graph ids',
-    `ssb: ${geo.length} geometry reference problem(s):\n        ` + geo.slice(0, 20).join('\n        '));
-  checkLiningMeshes();
-}
-
-/* ---- SSB lining packs (WP L1): no zero-thickness fins, no zero normals ----
-   A fin is two faces on the same three vertices; its area-weighted vertex normals cancel to zero and it is drawn
-   black. Every ssb/models/lining*.glb.gz (the base lining) must be free of
-   both; the cleaner is meshes.py clean_lining. Reads the quantized glTF meshes written by meshes.py write_glb. */
-function glbMeshes(buf) {
-  const jl = buf.readUInt32LE(12);
-  const doc = JSON.parse(buf.slice(20, 20 + jl).toString());
-  const bin = buf.slice(20 + jl + 8);
-  const view = (a) => { const v = doc.bufferViews[doc.accessors[a].bufferView]; return bin.subarray(v.byteOffset, v.byteOffset + v.byteLength); };
-  return doc.nodes.map((nd) => {
-    const p = doc.meshes[nd.mesh].primitives[0];
-    const n = doc.accessors[p.attributes.NORMAL], ix = doc.accessors[p.indices];
-    const nb = view(p.attributes.NORMAL), ib = view(p.indices);
-    const idx = ix.componentType === 5123 ? new Uint16Array(ib.buffer, ib.byteOffset, ix.count) : new Uint32Array(ib.buffer, ib.byteOffset, ix.count);
-    return { name: nd.name, count: n.count, nb, idx };
-  });
-}
-function liningDefects(buf) {
-  let twins = 0, zero = 0;
-  for (const m of glbMeshes(buf)) {
-    const seen = new Set();
-    for (let i = 0; i < m.idx.length; i += 3) {
-      const t = [m.idx[i], m.idx[i + 1], m.idx[i + 2]].sort((a, b) => a - b).join(',');
-      if (seen.has(t)) twins++; else seen.add(t);
-    }
-    for (let v = 0; v < m.count; v++) {
-      const x = (m.nb[v * 4] << 24 >> 24) / 127, y = (m.nb[v * 4 + 1] << 24 >> 24) / 127, z = (m.nb[v * 4 + 2] << 24 >> 24) / 127;
-      if (Math.hypot(x, y, z) < 0.25) zero++;
-    }
-  }
-  return { twins, zero };
-}
-function checkLiningMeshes() {
-  const dir = rel('ssb/models');
-  if (!fs.existsSync(dir)) return;
-  const files = fs.readdirSync(dir).filter((f) => /^lining.*\.glb\.gz$/.test(f)).sort();
-  for (const f of files) {
-    let d;
-    try { d = liningDefects(zlib.gunzipSync(fs.readFileSync(path.join(dir, f)))); }
-    catch (e) { fail(`ssb lining: ${f} unreadable — ${e.message}`); continue; }
-    ok(d.twins === 0 && d.zero === 0, `ssb lining: ${f} has no twin faces or zero normals`,
-      `ssb lining: ${f} has ${d.twins} twin face(s) and ${d.zero} zero-length normal(s) (rerun lining.py)`);
-  }
 }
 
 /* tbone/ct/ct.json (the temporal-bone CT, WP E1) must parse as SSB's ct.json v1 header: js/ssb/volume.js
@@ -453,8 +388,6 @@ const PIPELINE_INPUTS = [
   'tools/ssb-pipeline/uw/reference/uw-sinusanatomy2/split.json',
   'tools/ssb-pipeline/uw/vocab-extra.json',
   'tools/ssb-pipeline/uw/registration.json',
-  'ssb/geometry/landmarks.json',
-  'ssb/geometry/labels.json',
 ];
 function checkPipelineInputs() {
   console.log('\npipeline inputs: tools/ssb-pipeline reads exist');
@@ -480,7 +413,6 @@ function checkPipelineInputs() {
 console.log('=== check-data.mjs ===');
 checkSecurity();
 checkStamps();
-checkSsb();
 checkOlsb();
 checkNoEmails();
 checkPipelineInputs();
