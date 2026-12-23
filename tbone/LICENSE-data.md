@@ -18,7 +18,7 @@ atlas) covers this module too (owner, 2026-11-03; plan `plans/2026-11-03-uw-temp
 email stays with the owner and is not committed. Any UW image committed to the repo would need its own row
 here; none is under `tbone/`: the raw downloads live in `tools/tbone-pipeline/incoming/`, are git-ignored and
 never committed, and are regenerated with `fetch.py`; no derivative image is stored here. The ten cropped slices the ear-anatomy guide shows are in
-`images/oksat/ear-anatomy/ct/`, each with its row in `images/oksat/ear-anatomy/ATTRIBUTION.md`.
+`images/quiz/ear-anatomy/ct/`, each with its row in `images/quiz/ear-anatomy/ATTRIBUTION.md`.
 
 **Attribution** (show wherever the specimen is displayed): *Temporal bone CT derived from the Interactive CT
 Temporal Bone Atlas, University of Washington Department of Radiology (uwmsk.org/temporalbone), used with the

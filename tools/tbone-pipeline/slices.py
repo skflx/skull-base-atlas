@@ -4,8 +4,8 @@
   python -I tools/tbone-pipeline/slices.py --check    # write nothing; fail if anything on disk would change
 
 Inputs: the raw UW slices in incoming/ and tbone/geometry/landmarks.json (UW's own label tips, see
-landmarks.py). Outputs: images/oksat/ear-anatomy/ct/<ax|co>-<n>.jpg, and the `regions` of each matching frame in
-js/oksat/guides/ear-anatomy/imaging.js. Nothing else in that file is touched.
+landmarks.py). Outputs: images/quiz/ear-anatomy/ct/<ax|co>-<n>.jpg, and the `regions` of each matching frame in
+js/quiz/guides/ear-anatomy/imaging.js. Nothing else in that file is touched.
 
 Crops. Each plane has one fixed crop box (CROP, in raw 512 x 512 pixels: x0, y0, w, h), recorded here. The
 crop is the raw unlabelled slice, grayscale, saved with fixed encoder settings and no metadata, so a rerun is
@@ -30,14 +30,14 @@ REGION_RADIUS_MM = 1.0          # octagon circumradius; the one region-size cons
 JPEG_QUALITY = 85               # fixed encoder settings
 CROP = {'axial': (70, 60, 360, 400), 'coronal': (20, 120, 380, 316)}   # x0, y0, w, h in raw pixels
 SLICES = [('axial', 'ax', n) for n in (18, 30, 41, 47, 56)] + [('coronal', 'co', n) for n in (21, 18, 17, 15, 10)]
-CT_DIR = os.path.join(REPO, 'images', 'oksat', 'ear-anatomy', 'ct')
-GUIDE = os.path.join(REPO, 'js', 'oksat', 'guides', 'ear-anatomy', 'imaging.js')
+CT_DIR = os.path.join(REPO, 'images', 'quiz', 'ear-anatomy', 'ct')
+GUIDE = os.path.join(REPO, 'js', 'quiz', 'guides', 'ear-anatomy', 'imaging.js')
 GUIDES = {
     'ear-anatomy': (SLICES, CT_DIR, GUIDE),
     'iac-anatomy': (
         [('axial', 'ax', n) for n in (29, 32, 36)] + [('coronal', 'co', n) for n in (14, 16)],
-        os.path.join(REPO, 'images', 'oksat', 'iac-anatomy', 'ct'),
-        os.path.join(REPO, 'js', 'oksat', 'guides', 'iac-anatomy', 'imaging.js'),
+        os.path.join(REPO, 'images', 'quiz', 'iac-anatomy', 'ct'),
+        os.path.join(REPO, 'js', 'quiz', 'guides', 'iac-anatomy', 'imaging.js'),
     ),
 }
 GLOSSARY = os.path.join(REPO, 'js', 'olsb', 'glossary.js')

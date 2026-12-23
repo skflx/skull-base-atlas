@@ -1,1 +1,1 @@
-../../../skflx.github.io/js/oksat/glossary.js
+../../../skflx.github.io/js/quiz/glossary.js
