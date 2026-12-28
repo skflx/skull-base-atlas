@@ -476,10 +476,23 @@ function checkPipelineInputs() {
     'pipeline inputs: ' + problems.join('; '));
 }
 
+/* The site owns the palette: every colour token here must match its css/site.css (sibling checkout, as for the glossary). */
+function checkPalette() {
+  console.log('\npalette: css/site.css vs skflx.github.io');
+  const tokens = (file) => [...fs.readFileSync(file, 'utf8').matchAll(/(--[\w-]+):\s*(#[0-9a-f]{3,8})\b/gi)].map((m) => `${m[1]} ${m[2].toUpperCase()}`);
+  const site = path.join(ROOT, '..', 'skflx.github.io', 'css', 'site.css');
+  if (!fs.existsSync(site)) { fail('palette: no skflx.github.io checkout next to this one'); return; }
+  const theirs = tokens(site), ours = tokens(rel('css/site.css'));
+  const diff = ours.filter((t, i) => t !== theirs[i]);
+  ok(ours.length > 0 && ours.length === theirs.length && diff.length === 0, `palette: ${ours.length} colour tokens match the site`,
+    `palette differs from the site (${ours.length} tokens here, ${theirs.length} there): ${diff.slice(0, 5).join('; ')}`);
+}
+
 /* ---- run ---- */
 console.log('=== check-data.mjs ===');
 checkSecurity();
 checkStamps();
+checkPalette();
 checkSsb();
 checkOlsb();
 checkNoEmails();
